@@ -35,5 +35,11 @@ public class Workshop {
     @Column(nullable = false)
     private WorkshopStatus estado;
 
+    public int getCapacidadMaxima() {
+        return capacidadMaxima;
+    }
 
+    public WorkshopStatus getEstado() {
+        return estado;
+    }
 }
