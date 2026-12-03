@@ -1,5 +1,7 @@
 package com.campustech.hub.service;
 
+import com.campustech.hub.dto.EnrollmentAttendeeResponse;
+import com.campustech.hub.dto.EnrollmentResponse;
 import com.campustech.hub.exception.BusinessRuleException;
 import com.campustech.hub.exception.ResourceNotFoundException;
 import com.campustech.hub.model.Enrollment;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class EnrollmentService {
@@ -58,8 +61,41 @@ public class EnrollmentService {
         enrollmentRepository.delete(enrollment);
     }
 
+    @Transactional(readOnly = true)
+    public Long findAuthenticatedUserId(String email) {
+        Long userId = entityManager.createQuery(
+                        "select account.id from User account where account.email = :email", Long.class)
+                .setParameter("email", email)
+                .getSingleResultOrNull();
+        if (userId == null) {
+            throw new ResourceNotFoundException("User not found.");
+        }
+        return userId;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EnrollmentResponse> findMyEnrollments(Long userId) {
+        return enrollmentRepository.findAllByUser_Id(userId).stream()
+                .map(EnrollmentResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<EnrollmentAttendeeResponse> findAttendees(Long workshopId) {
+        if (!workshopRepository.existsById(workshopId)) {
+            throw new ResourceNotFoundException("Workshop not found.");
+        }
+
+        return enrollmentRepository.findAllByWorkshop_Id(workshopId).stream()
+                .map(enrollment -> {
+                    User user = enrollment.getUser();
+                    return new EnrollmentAttendeeResponse(enrollment.getId(), workshopId, user.getId(),
+                            user.getName(), user.getEmail(), enrollment.getEnrolledAt());
+                })
+                .toList();
+    }
+
     private Workshop lockScheduledWorkshop(Long workshopId) {
-        // Take the same workshop lock before reading or changing its enrollments.
         Workshop workshop = workshopRepository.findByIdForUpdate(workshopId)
                 .orElseThrow(() -> new ResourceNotFoundException("Workshop not found."));
         if (workshop.getEstado() != WorkshopStatus.PROGRAMADO) {

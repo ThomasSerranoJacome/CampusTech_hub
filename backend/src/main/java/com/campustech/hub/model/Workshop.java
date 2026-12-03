@@ -2,11 +2,13 @@ package com.campustech.hub.model;
 
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "workshops")
+@Getter
 public class Workshop {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,12 +36,4 @@ public class Workshop {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private WorkshopStatus estado;
-
-    public int getCapacidadMaxima() {
-        return capacidadMaxima;
-    }
-
-    public WorkshopStatus getEstado() {
-        return estado;
-    }
 }
