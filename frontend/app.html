@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusTech Hub</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- Barra superior: usuario, rol, pestañas según rol y cierre de sesión -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="logo"><span class="logo__mark">CT</span> CampusTech Hub</div>
+      <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+      <div class="session">
+        <div class="session__info">
+          <span class="avatar" id="user-avatar" aria-hidden="true"></span>
+          <strong id="user-name"></strong>
+          <span id="user-role" class="role-pill"></span>
+        </div>
+        <button id="logout-btn" class="btn btn--ghost btn--sm">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <!-- ===== Catálogo de talleres (ADMIN y USER) ===== -->
+    <section id="view-catalog" class="view" hidden>
+      <div class="view__header">
+        <div>
+          <h1 id="catalog-title">Catálogo de talleres</h1>
+          <p class="muted" id="catalog-summary"></p>
+        </div>
+        <div class="view__actions">
+          <span class="muted small" id="last-updated" aria-live="polite"></span>
+          <button id="refresh-btn" class="btn btn--ghost btn--sm" title="Actualizar cupos">↻ Actualizar</button>
+        </div>
+      </div>
+
+      <form id="filters" class="filters card" role="search">
+        <label class="field field--inline">
+          <span>Estado</span>
+          <select name="status" id="filter-status">
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <label class="field field--inline">
+          <span>Categoría</span>
+          <input name="category" id="filter-category" list="category-options" placeholder="Ej. Spring Boot" />
+        </label>
+        <button type="submit" class="btn btn--secondary">Filtrar</button>
+        <button type="reset" class="btn btn--ghost">Limpiar</button>
+      </form>
+
+      <div id="workshops-grid" class="grid" aria-live="polite"></div>
+    </section>
+    <!-- ===== /Catálogo de talleres ===== -->
+
+
+  </main>
+
+  <!-- ===== Modal: detalle de taller ===== -->
+  <div id="detail-modal" class="modal" hidden>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <header class="modal__header">
+        <h2 id="detail-title">Detalle del taller</h2>
+        <button class="modal__close" data-close aria-label="Cerrar">&times;</button>
+      </header>
+      <div id="detail-body" class="detail"></div>
+      <footer id="detail-actions" class="modal__footer modal__footer--actions"></footer>
+    </div>
+  </div>
+  <!-- ===== /Modal: detalle de taller ===== -->
+
+
+  <datalist id="category-options"></datalist>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
