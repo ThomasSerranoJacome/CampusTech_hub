@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class WorkshopService {
@@ -72,24 +73,34 @@ public class WorkshopService {
         List<WorkshopResponse> responses = new ArrayList<>();
 
         for (Workshop workshop : workshops) {
-            int maxCapacity = workshop.getMaxCapacity();
-            long occupiedSlots = enrollmentRepository.countByWorkshop_Id(workshop.getId());
-            int availableSlots = (int) Math.max(0L, maxCapacity - occupiedSlots);
-
-            responses.add(new WorkshopResponse(
-                    workshop.getId(),
-                    workshop.getStatus(),
-                    availableSlots,
-                    maxCapacity,
-                    workshop.getTitle(),
-                    workshop.getDescription(),
-                    workshop.getMentorName(),
-                    workshop.getCategory(),
-                    workshop.getDateTime()
-            ));
+            responses.add(toWorkshopResponse(workshop));
         }
 
         return responses;
+    }
+
+    public WorkshopResponse getWorkshopById(Long id){
+        Optional<Workshop> workshopById = workshopRepository.findById(id);
+        Workshop workshop = workshopById.orElseThrow(()-> new ResourceNotFoundException("Workshop not found: " + id));
+            return toWorkshopResponse(workshop);
+    }
+
+    private WorkshopResponse toWorkshopResponse(Workshop workshop){
+        int maxCapacity = workshop.getMaxCapacity();
+        long occupiedSlots = enrollmentRepository.countByWorkshop_Id(workshop.getId());
+        int availableSlots = (int) Math.max(0L, maxCapacity - occupiedSlots);
+
+        return new WorkshopResponse(
+                workshop.getId(),
+                workshop.getStatus(),
+                availableSlots,
+                maxCapacity,
+                workshop.getTitle(),
+                workshop.getDescription(),
+                workshop.getMentorName(),
+                workshop.getCategory(),
+                workshop.getDateTime()
+        );
     }
 
 }

@@ -20,4 +20,14 @@ public enum WorkshopStatus {
     public String getCode() {
         return code;
     }
+
+    public static WorkshopStatus fromCode(String code){
+        for (WorkshopStatus status : values()) {
+            if (status.getCode().equals(code)) {
+                return status;
+            }
+        }
+
+        throw new IllegalArgumentException("Invalid workshop status");
+    }
 }
