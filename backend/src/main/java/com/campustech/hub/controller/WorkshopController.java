@@ -1,6 +1,8 @@
 package com.campustech.hub.controller;
 
 import com.campustech.hub.dto.CreateWorkshopRequest;
+import com.campustech.hub.dto.UpdateWorkshopRequest;
+import com.campustech.hub.dto.UpdateWorkshopStatusRequest;
 import com.campustech.hub.dto.WorkshopResponse;
 import com.campustech.hub.model.WorkshopStatus;
 import com.campustech.hub.service.WorkshopService;
@@ -52,6 +54,18 @@ public class WorkshopController {
         WorkshopResponse workshopResponse = workshopService.getWorkshopById(id);
         return ResponseEntity.ok(workshopResponse);
 
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<WorkshopResponse> updateWorkshop(@PathVariable("id") Long id, @Valid @RequestBody UpdateWorkshopRequest request){
+        WorkshopResponse workshopResponse = workshopService.updateWorkshop(id, request);
+        return ResponseEntity.ok(workshopResponse);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<WorkshopResponse> updateWorkshopStatus(@PathVariable("id") Long id, @Valid @RequestBody UpdateWorkshopStatusRequest request){
+        WorkshopResponse workshopResponse = workshopService.updateWorkshopStatus(id, request);
+        return ResponseEntity.ok(workshopResponse);
     }
 
 }
