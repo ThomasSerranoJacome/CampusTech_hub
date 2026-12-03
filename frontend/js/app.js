@@ -4,6 +4,8 @@ import { getUser, getToken, isAuthenticated, isAdmin, logout, watchTokenExpiry }
 import { setupModals } from './ui.js';
 import { initWorkshops, loadWorkshops } from './workshops.js';
 import { initEnrollments, loadMyEnrollments } from './enrollments.js';
+import { initAdmin } from './admin.js';
+import { initUsers } from './users.js';
 
 // Pestañas y módulos que se activan para cada rol.
 const ROLES = {
@@ -17,8 +19,9 @@ const ROLES = {
   ADMIN: {
     tabs: [
       { id: 'catalog', label: 'Talleres', onShow: loadWorkshops },
+      { id: 'users', label: 'Gestión de usuarios' },
     ],
-    init: [],
+    init: [initAdmin, initUsers],
   },
 };
 

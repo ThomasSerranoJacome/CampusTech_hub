@@ -37,6 +37,9 @@
         <div class="view__actions">
           <span class="muted small" id="last-updated" aria-live="polite"></span>
           <button id="refresh-btn" class="btn btn--ghost btn--sm" title="Actualizar cupos">↻ Actualizar</button>
+          <!-- ===== Botón nuevo taller (ADMIN) ===== -->
+          <button id="new-workshop-btn" class="btn btn--primary" hidden>+ Nuevo taller</button>
+          <!-- ===== /Botón nuevo taller ===== -->
         </div>
       </div>
 
@@ -71,6 +74,46 @@
     </section>
     <!-- ===== /Mis inscripciones ===== -->
 
+    <!-- ===== Gestión de usuarios (ADMIN) ===== -->
+    <section id="view-users" class="view" hidden>
+      <div class="view__header">
+        <div>
+          <h1>Gestión de usuarios</h1>
+          <p class="muted">El registro es interno: solo un administrador puede crear cuentas.</p>
+        </div>
+      </div>
+      <div class="split">
+        <form id="user-form" class="card form" novalidate>
+          <h2>Registrar usuario</h2>
+          <label class="field">
+            <span>Nombre completo</span>
+            <input name="name" required maxlength="100" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Correo electrónico</span>
+            <input name="email" type="email" required maxlength="120" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Contraseña</span>
+            <input name="password" type="password" required minlength="6" autocomplete="new-password" />
+            <small class="field__hint">Mínimo 6 caracteres. Compártela con el usuario por un canal seguro.</small>
+          </label>
+          <label class="field">
+            <span>Rol</span>
+            <select name="role" required>
+              <option value="USER">USER · Participante</option>
+              <option value="ADMIN">ADMIN · Administrador</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn--primary">Crear usuario</button>
+        </form>
+        <div class="card">
+          <h2>Creados en esta sesión</h2>
+          <ul id="created-users" class="list"></ul>
+        </div>
+      </div>
+    </section>
+    <!-- ===== /Gestión de usuarios ===== -->
   </main>
 
   <!-- ===== Modal: detalle de taller ===== -->
@@ -86,6 +129,68 @@
   </div>
   <!-- ===== /Modal: detalle de taller ===== -->
 
+  <!-- ===== Modales de administración (ADMIN) ===== -->
+  <div id="workshop-modal" class="modal" hidden>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="workshop-modal-title">
+      <header class="modal__header">
+        <h2 id="workshop-modal-title">Nuevo taller</h2>
+        <button class="modal__close" data-close aria-label="Cerrar">&times;</button>
+      </header>
+      <form id="workshop-form" class="form" novalidate>
+        <input type="hidden" name="id" />
+        <label class="field">
+          <span>Título</span>
+          <input name="title" required maxlength="150" />
+        </label>
+        <label class="field">
+          <span>Descripción</span>
+          <textarea name="description" rows="3" required maxlength="1000"></textarea>
+        </label>
+        <div class="form__row">
+          <label class="field">
+            <span>Mentor</span>
+            <input name="mentorName" required maxlength="100" />
+          </label>
+          <label class="field">
+            <span>Categoría / tecnología</span>
+            <input name="category" list="category-options" required maxlength="60" />
+          </label>
+        </div>
+        <div class="form__row">
+          <label class="field">
+            <span>Fecha y hora</span>
+            <input name="dateTime" type="datetime-local" required />
+          </label>
+          <label class="field">
+            <span>Capacidad máxima</span>
+            <input name="maxCapacity" type="number" min="1" step="1" required />
+          </label>
+        </div>
+        <label class="field edit-only" hidden>
+          <span>Estado</span>
+          <select name="status"></select>
+        </label>
+        <footer class="modal__footer">
+          <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+          <button type="submit" class="btn btn--primary">Guardar</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <div id="attendees-modal" class="modal" hidden>
+    <div class="modal__dialog modal__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="attendees-title">
+      <header class="modal__header">
+        <h2 id="attendees-title">Inscritos</h2>
+        <button class="modal__close" data-close aria-label="Cerrar">&times;</button>
+      </header>
+      <div id="attendees-body" class="table-wrap"></div>
+      <footer class="modal__footer">
+        <button type="button" id="attendees-csv" class="btn btn--secondary" disabled>Descargar lista (CSV)</button>
+      </footer>
+    </div>
+  </div>
+  <!-- ===== /Modales de administración ===== -->
 
   <datalist id="category-options"></datalist>
   <div id="toasts" class="toasts" aria-live="polite"></div>
