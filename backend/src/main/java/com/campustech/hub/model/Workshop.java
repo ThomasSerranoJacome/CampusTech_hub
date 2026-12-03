@@ -14,54 +14,53 @@ public class Workshop {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 100)
-    private String titulo;
+    @Column(name = "titulo", nullable = false, length = 100)
+    private String title;
 
-    @Column(nullable = false)
-    private int capacidadMaxima;
+    @Column(name = "capacidad_maxima", nullable = false)
+    private int maxCapacity;
 
-    @Column(nullable = false, length = 500)
-    private String descripcion;
+    @Column(name = "descripcion", nullable = false, length = 500)
+    private String description;
 
-    @Column(nullable = false)
-    private String nombreMentor;
+    @Column(name = "nombre_mentor", nullable = false)
+    private String mentorName;
 
+    @Column(name = "categoria", nullable = false)
+    private String category;
 
-    @Column(nullable = false)
-    private String categoria;
-
-    @Column(nullable = false)
-    private LocalDateTime fechaHora;
+    @Column(name = "fecha_hora", nullable = false)
+    private LocalDateTime dateTime;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private WorkshopStatus estado;
+    @Column(name = "estado", nullable = false)
+    private WorkshopStatus status;
 
-    public void setTitulo(String titulo) {
-        this.titulo = titulo;
+    public void setTitle(String title) {
+        this.title = title;
     }
 
-    public void setCapacidadMaxima(int capacidadMaxima) {
-        this.capacidadMaxima = capacidadMaxima;
+    public void setMaxCapacity(int maxCapacity) {
+        this.maxCapacity = maxCapacity;
     }
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
+    public void setDescription(String description) {
+        this.description = description;
     }
 
-    public void setNombreMentor(String nombreMentor) {
-        this.nombreMentor = nombreMentor;
+    public void setMentorName(String mentorName) {
+        this.mentorName = mentorName;
     }
 
-    public void setCategoria(String categoria) {
-        this.categoria = categoria;
+    public void setCategory(String category) {
+        this.category = category;
     }
 
-    public void setFechaHora(LocalDateTime fechaHora) {
-        this.fechaHora = fechaHora;
+    public void setDateTime(LocalDateTime dateTime) {
+        this.dateTime = dateTime;
     }
 
-    public void setEstado(WorkshopStatus estado) {
-        this.estado = estado;
+    public void setStatus(WorkshopStatus status) {
+        this.status = status;
     }
 }

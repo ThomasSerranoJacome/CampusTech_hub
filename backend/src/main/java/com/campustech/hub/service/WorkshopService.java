@@ -13,44 +13,41 @@ import java.time.LocalDateTime;
 public class WorkshopService {
     private final WorkshopRepository workshopRepository;
 
-
     public WorkshopService(WorkshopRepository workshopRepository) {
         this.workshopRepository = workshopRepository;
     }
 
-    public WorkshopResponse crearTaller(CreateWorkshopRequest solicitud){
-        Workshop taller = new Workshop();
+    public WorkshopResponse createWorkshop(CreateWorkshopRequest request) {
+        Workshop workshop = new Workshop();
 
-        String tituloDelFormulario = solicitud.titulo();
-        taller.setTitulo(tituloDelFormulario);
+        String titleFromRequest = request.title();
+        workshop.setTitle(titleFromRequest);
 
-        int capacidadDelFormulario = solicitud.capacidadMaxima();
-        taller.setCapacidadMaxima(capacidadDelFormulario);
+        int capacityFromRequest = request.maxCapacity();
+        workshop.setMaxCapacity(capacityFromRequest);
 
-        String descripcionDelFormulario = solicitud.descripcion();
-        taller.setDescripcion(descripcionDelFormulario);
+        String descriptionFromRequest = request.description();
+        workshop.setDescription(descriptionFromRequest);
 
-        String nombreDelMentor = solicitud.nombreMentor();
-        taller.setNombreMentor(nombreDelMentor);
+        String mentorNameFromRequest = request.mentorName();
+        workshop.setMentorName(mentorNameFromRequest);
 
-        String categoriaDelFormulario = solicitud.categoria();
-        taller.setCategoria(categoriaDelFormulario);
+        String categoryFromRequest = request.category();
+        workshop.setCategory(categoryFromRequest);
 
-        LocalDateTime fechaHoraDelFormulario = solicitud.fechaHora();
-        taller.setFechaHora(fechaHoraDelFormulario);
+        LocalDateTime dateTimeFromRequest = request.dateTime();
+        workshop.setDateTime(dateTimeFromRequest);
 
-        taller.setEstado(WorkshopStatus.PROGRAMADO);
-        Workshop tallerGuardado = workshopRepository.save(taller);
-        return new WorkshopResponse(tallerGuardado.getId(),
-                tallerGuardado.getEstado(),
-                tallerGuardado.getCapacidadMaxima(),
-                tallerGuardado.getCapacidadMaxima(),
-                tallerGuardado.getTitulo(),
-                tallerGuardado.getDescripcion(),
-                tallerGuardado.getNombreMentor(),
-                tallerGuardado.getCategoria(),
-                tallerGuardado.getFechaHora());
-
+        workshop.setStatus(WorkshopStatus.SCHEDULED);
+        Workshop savedWorkshop = workshopRepository.save(workshop);
+        return new WorkshopResponse(savedWorkshop.getId(),
+                savedWorkshop.getStatus(),
+                savedWorkshop.getMaxCapacity(),
+                savedWorkshop.getMaxCapacity(),
+                savedWorkshop.getTitle(),
+                savedWorkshop.getDescription(),
+                savedWorkshop.getMentorName(),
+                savedWorkshop.getCategory(),
+                savedWorkshop.getDateTime());
     }
-
 }
