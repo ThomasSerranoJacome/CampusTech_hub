@@ -8,6 +8,8 @@ import com.campustech.hub.repository.WorkshopRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class WorkshopService {
@@ -50,4 +52,44 @@ public class WorkshopService {
                 savedWorkshop.getCategory(),
                 savedWorkshop.getDateTime());
     }
+
+    public List<WorkshopResponse> listWorkshops(WorkshopStatus status, String category){
+        boolean hasStatus = status != null;
+        boolean hasCategory = category != null && !category.isBlank();
+
+        List<Workshop> workshops;
+
+        if (hasStatus && hasCategory) {
+            workshops = workshopRepository.findByStatusAndCategory(status, category);
+        } else if (hasStatus) {
+            workshops = workshopRepository.findByStatus(status);
+        } else if (hasCategory) {
+            workshops = workshopRepository.findByCategory(category);
+        } else {
+            workshops = workshopRepository.findAll();
+        }
+
+        List<WorkshopResponse> responses = new ArrayList<>();
+
+        for (Workshop workshop : workshops) {
+            int maxCapacity = workshop.getMaxCapacity();
+            long occupiedSlots = enrollmentRepository.countByWorkshop_Id(workshop.getId());
+            int availableSlots = (int) Math.max(0L, maxCapacity - occupiedSlots);
+
+            responses.add(new WorkshopResponse(
+                    workshop.getId(),
+                    workshop.getStatus(),
+                    availableSlots,
+                    maxCapacity,
+                    workshop.getTitle(),
+                    workshop.getDescription(),
+                    workshop.getMentorName(),
+                    workshop.getCategory(),
+                    workshop.getDateTime()
+            ));
+        }
+
+        return responses;
+    }
+
 }
