@@ -6,8 +6,13 @@ const unwrapList = (data) => (Array.isArray(data) ? data : data?.content ?? []);
 
 export function toWorkshop(dto) {
   const maxCapacity = Number(dto.maxCapacity ?? dto.capacidadMaxima ?? dto.capacity ?? 0);
-  const occupiedSlots = Number(dto.occupiedSlots ?? dto.cuposOcupados ?? dto.enrolledCount ?? 0);
-  const availableSlots = Number(dto.availableSlots ?? dto.cuposDisponibles ?? maxCapacity - occupiedSlots);
+  const reportedAvailable = dto.availableSlots ?? dto.cuposDisponibles;
+  // WorkshopResponse solo trae availableSlots: los ocupados se deducen de la capacidad.
+  const occupiedSlots = Number(
+    dto.occupiedSlots ?? dto.cuposOcupados ?? dto.enrolledCount
+      ?? (reportedAvailable != null ? maxCapacity - reportedAvailable : 0),
+  );
+  const availableSlots = Number(reportedAvailable ?? maxCapacity - occupiedSlots);
 
   return {
     id: dto.id,
