@@ -12,7 +12,7 @@ Aplicación full-stack **desacoplada**: una API REST y un cliente web estático 
 
 ```
 ┌─────────────────────────┐   fetch + JWT (Bearer)   ┌──────────────────────────┐      JPA      ┌──────────────┐
-│ Frontend (HTML/CSS/JS)  │ ───────────────────────▶ │ Backend Spring Boot      │ ────────────▶ │    MySQL     │
+│ Frontend (HTML/CSS/JS)  │ ───────────────────────▶ │ Backend Spring Boot      │ ────────────▶ │  PostgreSQL  │
 │ Live Server :5500       │ ◀─────────────────────── │ API REST :8080           │ ◀──────────── │              │
 └─────────────────────────┘     JSON + CORS          └──────────────────────────┘               └──────────────┘
 ```
@@ -20,7 +20,7 @@ Aplicación full-stack **desacoplada**: una API REST y un cliente web estático 
 | Capa | Tecnologías |
 |------|-------------|
 | Backend | Java 21, Spring Boot 4 (Gradle), Spring Web MVC, Spring Data JPA, Spring Security + JWT, Bean Validation, SpringDoc OpenAPI (Swagger), Lombok |
-| Base de datos | MySQL |
+| Base de datos | PostgreSQL |
 | Frontend | HTML5, CSS3, JavaScript ES6+ (módulos nativos, `fetch`), sin frameworks |
 | Control de versiones | Git y GitHub (ramas por desarrollador + Pull Requests) |
 
@@ -57,28 +57,22 @@ campustech-hub/
 
 ### 2.1 Base de datos
 
-Se usa MySQL. La base `campustech_hub` se crea sola gracias a `createDatabaseIfNotExist=true` y JPA genera las tablas al arrancar (`ddl-auto=update`).
-
-Si no tienes MySQL instalado, puedes levantarlo con Docker:
-
-```bash
-docker run --name campustech-db -e MYSQL_ROOT_PASSWORD=root -p 3306:3306 -d mysql:8
-```
+Crea la base `campustech_hub` en PostgreSQL. Para el entorno local, usa el puerto `5433` en el host. JPA genera las tablas al arrancar.
 
 ### 2.2 Configuración del backend
 
-Edita `backend/src/main/resources/application.properties` con tus datos locales:
+Configura las variables de entorno en IntelliJ o en la terminal desde la que vas a ejecutar Gradle.
 
-| Propiedad | Descripción | Ejemplo |
-|-----------|-------------|---------|
-| `spring.datasource.url` | URL JDBC de MySQL | `jdbc:mysql://localhost:3306/campustech_hub?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC` |
-| `spring.datasource.username` | Usuario de MySQL | `root` |
-| `spring.datasource.password` | Contraseña de MySQL | `root` |
-| `app.jwt.secret` | Clave de firma del JWT (mínimo 32 caracteres) | una cadena larga y secreta |
-| `app.jwt.expiration-ms` | Vigencia del token en milisegundos | `86400000` (24 h) |
-| `app.admin.email` / `app.admin.password` | Administrador inicial | ver sección 3 |
-
-No subas contraseñas reales al repositorio.
+| Variable | Valor |
+|----------|-------|
+| `CAMPUS_DB_URL` | Por defecto, `jdbc:postgresql://localhost:5433/campustech_hub` |
+| `CAMPUS_DB_USER` | Usuario local de PostgreSQL. Por defecto, `campustech` |
+| `CAMPUS_DB_PASSWORD` | Contraseña del usuario de PostgreSQL |
+| `CAMPUS_JWT_SECRET` | Clave aleatoria de al menos 32 bytes para firmar los JWT |
+| `CAMPUS_JWT_EXPIRATION_MS` | Vigencia del JWT en milisegundos. Por defecto, `86400000` (24 h) |
+| `CAMPUS_ADMIN_NAME` | Nombre del administrador inicial. Por defecto, `CampusTech Admin` |
+| `CAMPUS_ADMIN_EMAIL` | Correo del administrador inicial. Por defecto, `admin@campustech.edu` |
+| `CAMPUS_ADMIN_PASSWORD` | Contraseña elegida para el primer administrador |
 
 ### 2.3 Backend
 
@@ -104,17 +98,7 @@ El backend debe permitir por CORS el origen `http://localhost:5500` / `http://12
 
 ## 3. Usuario administrador inicial
 
-Se crea automáticamente al arrancar el backend si no existe (propiedades `app.admin.*`):
-
-| Campo | Valor |
-|-------|-------|
-| Correo | `admin@campustech.edu` |
-| Contraseña | `Admin1234*` |
-| Rol | `ADMIN` |
-
-Cambia esta contraseña fuera del entorno de desarrollo.
-
-Con esta cuenta se registran, desde **Gestión de usuarios**, los demás participantes y administradores. No existe registro público.
+Si la base todavía no tiene un administrador, el backend lo crea al arrancar con `CAMPUS_ADMIN_EMAIL` y `CAMPUS_ADMIN_PASSWORD`. Inicia sesión con esa cuenta para crear participantes y otros administradores desde **Gestión de usuarios**.
 
 ---
 

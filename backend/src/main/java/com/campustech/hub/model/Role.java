@@ -1,4 +1,6 @@
 package com.campustech.hub.model;
 
-public enum Role { ADMIN, USER
+public enum Role {
+    USER,
+    ADMIN
 }
