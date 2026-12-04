@@ -107,7 +107,10 @@ class CampustechHubApplicationTests {
 
         for (String token : new String[]{expired, invalidSignature, "invalid-token"}) {
             mvc.perform(get("/api/enrollments/my").header("Authorization", "Bearer " + token))
-                    .andExpect(status().isUnauthorized());
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.status").value(401))
+                    .andExpect(jsonPath("$.message").value("Invalid or expired token"))
+                    .andExpect(jsonPath("$.path").value("/api/enrollments/my"));
         }
     }
 
@@ -119,7 +122,12 @@ class CampustechHubApplicationTests {
                 "name", "Student Example", "email", studentEmail, "role", "USER", "password", STUDENT_PASSWORD));
 
         mvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content(registration))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").value("Authentication is required to access this resource"))
+                .andExpect(jsonPath("$.path").value("/api/users"));
         mvc.perform(post("/api/users").header("Authorization", "Bearer " + admin)
                         .contentType(MediaType.APPLICATION_JSON).content(registration))
                 .andExpect(status().isCreated())
@@ -132,7 +140,20 @@ class CampustechHubApplicationTests {
         String student = login(studentEmail, STUDENT_PASSWORD);
         mvc.perform(post("/api/users").header("Authorization", "Bearer " + student)
                         .contentType(MediaType.APPLICATION_JSON).content(registration))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.error").value("Forbidden"))
+                .andExpect(jsonPath("$.message").value("Access denied"))
+                .andExpect(jsonPath("$.path").value("/api/users"));
+        // Ruta protegida por URL en SecurityConfig (no por @PreAuthorize): la responde el AccessDeniedHandler.
+        mvc.perform(post("/api/workshops").header("Authorization", "Bearer " + student)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.error").value("Forbidden"))
+                .andExpect(jsonPath("$.message").value("Access denied"))
+                .andExpect(jsonPath("$.path").value("/api/workshops"));
 
         String workshop = "/api/workshops/" + createWorkshop();
         mvc.perform(post(workshop + "/enroll").header("Authorization", "Bearer " + admin))
@@ -164,6 +185,16 @@ class CampustechHubApplicationTests {
                         .header("Access-Control-Request-Headers", "content-type"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5500"));
+        mvc.perform(options("/api/auth/login")
+                        .header("Origin", "http://127.0.0.1:5500")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:5500"));
+        mvc.perform(options("/api/auth/login")
+                        .header("Origin", "http://evil.example.com")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden())
+                .andExpect(header().doesNotExist("Access-Control-Allow-Origin"));
     }
 
     private String login(String email, String password) throws Exception {

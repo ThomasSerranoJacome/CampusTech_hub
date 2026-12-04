@@ -7,14 +7,18 @@ import com.campustech.hub.repository.UserRepository;
 import com.campustech.hub.service.UserService;
 import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Crea el administrador inicial al arrancar la aplicación (CommandLineRunner),
+ * solo si todavía no existe ningún usuario con rol ADMIN.
+ */
 @Configuration(proxyBeanMethods = false)
 public class AdminInitializer {
     @Bean
-    ApplicationRunner initializeAdmin(UserRepository userRepository, UserService userService, Validator validator,
+    CommandLineRunner initializeAdmin(UserRepository userRepository, UserService userService, Validator validator,
                                       @Value("${app.admin.username}") String name,
                                       @Value("${app.admin.email}") String email,
                                       @Value("${app.admin.password}") String password) {
