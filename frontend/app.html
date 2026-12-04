@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusTech Hub</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="workspace-page">
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- Barra superior: usuario, rol, pestañas según rol y cierre de sesión -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="logo"><span class="logo__mark" aria-hidden="true">CT</span> CampusTech Hub</div>
+      <nav class="tabs" id="tabs" aria-label="Secciones principales"></nav>
+      <div class="session">
+        <div class="session__info">
+          <span class="avatar" id="user-avatar" aria-hidden="true"></span>
+          <div class="session__identity">
+            <strong id="user-name"></strong>
+            <span id="user-role" class="role-pill"></span>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn--ghost btn--sm">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <!-- ===== Catálogo de talleres (ADMIN y USER) ===== -->
+    <section id="view-catalog" class="view" hidden>
+      <div class="catalog-hero">
+        <div class="catalog-hero__content">
+          <h1 id="catalog-title">Catálogo de talleres</h1>
+          <p>Talleres y mentorías técnicas. Consulta horarios y cupos disponibles.</p>
+        </div>
+      </div>
+
+      <div class="catalog-overview">
+        <div class="catalog-summary" id="catalog-summary" role="status"></div>
+        <div class="view__actions">
+          <span class="muted small" id="last-updated" aria-live="polite"></span>
+          <button id="refresh-btn" class="btn btn--ghost btn--sm" title="Actualizar cupos">Actualizar</button>
+          <button id="new-workshop-btn" class="btn btn--primary" hidden>+ Nuevo taller</button>
+        </div>
+      </div>
+
+      <form id="filters" class="filters" role="search" aria-label="Filtrar talleres">
+        <label class="field field--inline">
+          <span>Estado</span>
+          <select name="status" id="filter-status">
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <label class="field field--inline">
+          <span>Categoría</span>
+          <input name="category" id="filter-category" list="category-options" placeholder="Ej. Spring Boot" />
+        </label>
+        <div class="filters__actions">
+          <button type="submit" class="btn btn--secondary">Filtrar</button>
+          <button type="reset" class="btn btn--ghost">Limpiar</button>
+        </div>
+      </form>
+
+      <div id="workshops-grid" class="grid" aria-live="polite"></div>
+    </section>
+    <!-- ===== /Catálogo de talleres ===== -->
+
+    <!-- ===== Mis inscripciones (USER) ===== -->
+    <section id="view-my-enrollments" class="view" hidden>
+      <div class="view__header">
+        <div>
+          <h1>Mis inscripciones</h1>
+          <p class="muted">Puedes cancelar tu asistencia mientras el taller esté programado.</p>
+        </div>
+      </div>
+      <div id="my-enrollments" class="card table-wrap"></div>
+    </section>
+    <!-- ===== /Mis inscripciones ===== -->
+
+    <!-- ===== Gestión de usuarios (ADMIN) ===== -->
+    <section id="view-users" class="view" hidden>
+      <div class="view__header">
+        <div>
+          <h1>Gestión de usuarios</h1>
+          <p class="muted">El registro es interno: solo un administrador puede crear cuentas.</p>
+        </div>
+      </div>
+      <div class="split">
+        <form id="user-form" class="card form" novalidate>
+          <h2>Registrar usuario</h2>
+          <label class="field">
+            <span>Nombre completo</span>
+            <input name="name" required maxlength="100" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Correo electrónico</span>
+            <input name="email" type="email" required maxlength="120" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Contraseña</span>
+            <input name="password" type="password" required minlength="6" autocomplete="new-password" />
+            <small class="field__hint">Mínimo 6 caracteres. Compártela con el usuario por un canal seguro.</small>
+          </label>
+          <label class="field">
+            <span>Rol</span>
+            <select name="role" required>
+              <option value="USER">USER · Participante</option>
+              <option value="ADMIN">ADMIN · Administrador</option>
+            </select>
+          </label>
+          <button type="submit" class="btn btn--primary">Crear usuario</button>
+        </form>
+        <div class="card">
+          <h2>Creados en esta sesión</h2>
+          <ul id="created-users" class="list"></ul>
+        </div>
+      </div>
+    </section>
+    <!-- ===== /Gestión de usuarios ===== -->
+  </main>
+
+  <!-- ===== Modal: detalle de taller ===== -->
+  <div id="detail-modal" class="modal" hidden>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <header class="modal__header">
+        <h2 id="detail-title">Detalle del taller</h2>
+        <button class="modal__close" data-close aria-label="Cerrar">&times;</button>
+      </header>
+      <div id="detail-body" class="detail"></div>
+      <footer id="detail-actions" class="modal__footer modal__footer--actions"></footer>
+    </div>
+  </div>
+  <!-- ===== /Modal: detalle de taller ===== -->
+
+  <!-- ===== Modales de administración (ADMIN) ===== -->
+  <div id="workshop-modal" class="modal" hidden>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="workshop-modal-title">
+      <header class="modal__header">
+        <h2 id="workshop-modal-title">Nuevo taller</h2>
+        <button class="modal__close" data-close aria-label="Cerrar">&times;</button>
+      </header>
+      <form id="workshop-form" class="form" novalidate>
+        <input type="hidden" name="id" />
+        <label class="field">
+          <span>Título</span>
+          <input name="title" required maxlength="150" />
+        </label>
+        <label class="field">
+          <span>Descripción</span>
+          <textarea name="description" rows="3" required maxlength="1000"></textarea>
+        </label>
+        <div class="form__row">
+          <label class="field">
+            <span>Mentor</span>
+            <input name="mentorName" required maxlength="100" />
+          </label>
+          <label class="field">
+            <span>Categoría / tecnología</span>
+            <input name="category" list="category-options" required maxlength="60" />
+          </label>
+        </div>
+        <div class="form__row">
+          <label class="field">
+            <span>Fecha y hora</span>
+            <input name="dateTime" type="datetime-local" required />
+          </label>
+          <label class="field">
+            <span>Capacidad máxima</span>
+            <input name="maxCapacity" type="number" min="1" step="1" required />
+          </label>
+        </div>
+        <label class="field edit-only" hidden>
+          <span>Estado</span>
+          <select name="status"></select>
+        </label>
+        <footer class="modal__footer">
+          <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+          <button type="submit" class="btn btn--primary">Guardar</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <div id="attendees-modal" class="modal" hidden>
+    <div class="modal__dialog modal__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="attendees-title">
+      <header class="modal__header">
+        <h2 id="attendees-title">Inscritos</h2>
+        <button class="modal__close" data-close aria-label="Cerrar">&times;</button>
+      </header>
+      <div id="attendees-body" class="table-wrap"></div>
+      <footer class="modal__footer">
+        <button type="button" id="attendees-csv" class="btn btn--secondary" disabled>Descargar lista (CSV)</button>
+      </footer>
+    </div>
+  </div>
+  <!-- ===== /Modales de administración ===== -->
+
+  <datalist id="category-options"></datalist>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
