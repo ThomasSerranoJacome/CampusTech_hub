@@ -12,8 +12,8 @@ public record EnrollmentResponse(Long id, Long workshopId, String workshopTitle,
                                  String mentorName, Instant enrolledAt) {
     public static EnrollmentResponse from(Enrollment enrollment) {
         Workshop workshop = enrollment.getWorkshop();
-        return new EnrollmentResponse(enrollment.getId(), workshop.getId(), workshop.getTitulo(),
-                workshop.getEstado(), workshop.getFechaHora(), workshop.getNombreMentor(),
+        return new EnrollmentResponse(enrollment.getId(), workshop.getId(), workshop.getTitle(),
+                workshop.getStatus(), workshop.getDateTime(), workshop.getMentorName(),
                 enrollment.getEnrolledAt());
     }
 }

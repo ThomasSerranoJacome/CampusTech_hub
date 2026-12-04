@@ -40,7 +40,7 @@ public class EnrollmentService {
         }
 
         long occupiedSeats = enrollmentRepository.countByWorkshop_Id(workshopId);
-        if (occupiedSeats >= workshop.getCapacidadMaxima()) {
+        if (occupiedSeats >= workshop.getMaxCapacity()) {
             throw new BusinessRuleException("The workshop has no seats available.");
         }
 
@@ -98,7 +98,7 @@ public class EnrollmentService {
     private Workshop lockScheduledWorkshop(Long workshopId) {
         Workshop workshop = workshopRepository.findByIdForUpdate(workshopId)
                 .orElseThrow(() -> new ResourceNotFoundException("Workshop not found."));
-        if (workshop.getEstado() != WorkshopStatus.PROGRAMADO) {
+        if (workshop.getStatus() != WorkshopStatus.SCHEDULED) {
             throw new BusinessRuleException("Enrollment changes require a scheduled workshop.");
         }
         return workshop;
