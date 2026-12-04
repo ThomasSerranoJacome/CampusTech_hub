@@ -115,16 +115,41 @@ export function showApiError(error, form) {
 
 // ---- Modales -----------------------------------------------------------
 
+const modalTriggers = new WeakMap();
+
+function modalControls(modal) {
+  return [...modal.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+    .filter((control) => !control.disabled && control.tabIndex >= 0 && control.getClientRects().length > 0);
+}
+
+function keepFocusInModal(event, modal) {
+  if (event.key !== 'Tab') return;
+  const controls = modalControls(modal);
+  if (!controls.length) return;
+  const first = controls[0];
+  const last = controls.at(-1);
+  const active = document.activeElement;
+  if (!controls.includes(active) || active === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+
 export function openModal(id) {
   const modal = document.getElementById(id);
+  if (!modal.hidden) return;
+  modalTriggers.set(modal, document.activeElement);
   modal.hidden = false;
   document.body.classList.add('no-scroll');
-  modal.querySelector('input:not([type="hidden"]), select, textarea, button')?.focus();
+  modalControls(modal)[0]?.focus();
 }
 
 export function closeModal(id) {
-  document.getElementById(id).hidden = true;
+  const modal = document.getElementById(id);
+  modal.hidden = true;
   if (!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('no-scroll');
+  modalTriggers.get(modal)?.focus();
+  modalTriggers.delete(modal);
 }
 
 export function isModalOpen(id) {
@@ -139,9 +164,10 @@ export function setupModals() {
     });
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
     const open = [...document.querySelectorAll('.modal[id]:not([hidden])')].pop();
-    if (open) closeModal(open.id);
+    if (!open) return;
+    if (e.key === 'Escape') closeModal(open.id);
+    else keepFocusInModal(e, open);
   });
 }
 
@@ -176,6 +202,10 @@ export function confirmDialog({ title = 'Confirmar', message, confirmText = 'Con
         e.stopPropagation();
         finish(false);
       }
+      if (e.key === 'Tab') {
+        e.stopPropagation();
+        keepFocusInModal(e, overlay);
+      }
     };
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) return finish(false);
@@ -186,7 +216,7 @@ export function confirmDialog({ title = 'Confirmar', message, confirmText = 'Con
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(overlay);
     document.body.classList.add('no-scroll');
-    overlay.querySelector('[data-answer="yes"]').focus();
+    overlay.querySelector(danger ? '[data-answer="no"]' : '[data-answer="yes"]').focus();
   });
 }
 
