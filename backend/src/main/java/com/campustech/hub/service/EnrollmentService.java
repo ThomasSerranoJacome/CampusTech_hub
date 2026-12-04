@@ -90,7 +90,7 @@ public class EnrollmentService {
                 .map(enrollment -> {
                     User user = enrollment.getUser();
                     return new EnrollmentAttendeeResponse(enrollment.getId(), workshopId, user.getId(),
-                            user.getUsername(), user.getEmail(), enrollment.getEnrolledAt());
+                            user.getName(), user.getEmail(), enrollment.getEnrolledAt());
                 })
                 .toList();
     }

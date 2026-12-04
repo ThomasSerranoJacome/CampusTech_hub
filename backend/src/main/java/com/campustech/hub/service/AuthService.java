@@ -61,6 +61,6 @@ public class AuthService {
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
-        return new LoginResponse(token, "Bearer", user.getEmail(), user.getUsername(), user.getRole());
+        return new LoginResponse(token, "Bearer", user.getEmail(), user.getName(), user.getRole());
     }
 }

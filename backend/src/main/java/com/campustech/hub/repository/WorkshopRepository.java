@@ -14,7 +14,7 @@ import java.util.Optional;
 public interface WorkshopRepository extends JpaRepository<Workshop, Long> {
     List<Workshop> findByCategory(String category);
     List<Workshop> findByStatus(WorkshopStatus status);
-
+    List<Workshop> findByStatusAndCategory(WorkshopStatus status, String category);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select workshop from Workshop workshop where workshop.id = :id")
     Optional<Workshop> findByIdForUpdate(@Param("id") Long id);

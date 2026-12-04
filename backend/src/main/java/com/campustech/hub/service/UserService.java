@@ -30,18 +30,18 @@ public class UserService {
         if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must be at most 72 bytes.");
         }
-        if (userRepository.existsByEmailIgnoreCase(email) || userRepository.existsByUsername(name)) {
-            throw new BusinessRuleException("Email or username already exists.");
+        if (userRepository.existsByEmailIgnoreCase(email)) {
+            throw new BusinessRuleException("Email already exists.");
         }
 
         User user = new User(name, email, passwordEncoder.encode(request.password()), request.role());
         try {
             User savedUser = userRepository.saveAndFlush(user);
-            return new UserResponse(savedUser.getId(), savedUser.getUsername(), savedUser.getEmail(),
+            return new UserResponse(savedUser.getId(), savedUser.getName(), savedUser.getEmail(),
                     savedUser.getRole());
         } catch (DataIntegrityViolationException exception) {
-            if (userRepository.existsByEmailIgnoreCase(email) || userRepository.existsByUsername(name)) {
-                throw new BusinessRuleException("Email or username already exists.");
+            if (userRepository.existsByEmailIgnoreCase(email)) {
+                throw new BusinessRuleException("Email already exists.");
             }
             throw exception;
         }
