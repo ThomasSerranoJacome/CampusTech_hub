@@ -7,43 +7,47 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
+<body class="workspace-page">
   <a class="skip-link" href="#main">Saltar al contenido</a>
 
   <!-- Barra superior: usuario, rol, pestañas según rol y cierre de sesión -->
   <header class="topbar">
     <div class="topbar__inner">
-      <div class="logo"><span class="logo__mark">CT</span> CampusTech Hub</div>
-      <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+      <div class="logo"><span class="logo__mark" aria-hidden="true">CT</span> CampusTech Hub</div>
+      <nav class="tabs" id="tabs" aria-label="Secciones principales"></nav>
       <div class="session">
         <div class="session__info">
           <span class="avatar" id="user-avatar" aria-hidden="true"></span>
-          <strong id="user-name"></strong>
-          <span id="user-role" class="role-pill"></span>
+          <div class="session__identity">
+            <strong id="user-name"></strong>
+            <span id="user-role" class="role-pill"></span>
+          </div>
         </div>
         <button id="logout-btn" class="btn btn--ghost btn--sm">Cerrar sesión</button>
       </div>
     </div>
   </header>
 
-  <main id="main" class="container">
+  <main id="main" class="container" tabindex="-1">
     <!-- ===== Catálogo de talleres (ADMIN y USER) ===== -->
     <section id="view-catalog" class="view" hidden>
-      <div class="view__header">
-        <div>
+      <div class="catalog-hero">
+        <div class="catalog-hero__content">
           <h1 id="catalog-title">Catálogo de talleres</h1>
-          <p class="muted" id="catalog-summary"></p>
-        </div>
-        <div class="view__actions">
-          <span class="muted small" id="last-updated" aria-live="polite"></span>
-          <button id="refresh-btn" class="btn btn--ghost btn--sm" title="Actualizar cupos">↻ Actualizar</button>
-          <!-- ===== Botón nuevo taller (ADMIN) ===== -->
-          <button id="new-workshop-btn" class="btn btn--primary" hidden>+ Nuevo taller</button>
-          <!-- ===== /Botón nuevo taller ===== -->
+          <p>Talleres y mentorías técnicas. Consulta horarios y cupos disponibles.</p>
         </div>
       </div>
 
-      <form id="filters" class="filters card" role="search">
+      <div class="catalog-overview">
+        <div class="catalog-summary" id="catalog-summary" role="status"></div>
+        <div class="view__actions">
+          <span class="muted small" id="last-updated" aria-live="polite"></span>
+          <button id="refresh-btn" class="btn btn--ghost btn--sm" title="Actualizar cupos">Actualizar</button>
+          <button id="new-workshop-btn" class="btn btn--primary" hidden>+ Nuevo taller</button>
+        </div>
+      </div>
+
+      <form id="filters" class="filters" role="search" aria-label="Filtrar talleres">
         <label class="field field--inline">
           <span>Estado</span>
           <select name="status" id="filter-status">
@@ -54,8 +58,10 @@
           <span>Categoría</span>
           <input name="category" id="filter-category" list="category-options" placeholder="Ej. Spring Boot" />
         </label>
-        <button type="submit" class="btn btn--secondary">Filtrar</button>
-        <button type="reset" class="btn btn--ghost">Limpiar</button>
+        <div class="filters__actions">
+          <button type="submit" class="btn btn--secondary">Filtrar</button>
+          <button type="reset" class="btn btn--ghost">Limpiar</button>
+        </div>
       </form>
 
       <div id="workshops-grid" class="grid" aria-live="polite"></div>

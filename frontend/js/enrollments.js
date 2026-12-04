@@ -32,7 +32,7 @@ function updateCounter(list) {
 function enrollmentActions(w) {
   if (myWorkshopIds.has(String(w.id))) {
     return `
-      <span class="tag tag--success">✓ Inscrito</span>
+      <span class="tag tag--success">Inscrito</span>
       ${w.status === 'PROGRAMADO'
         ? `<button class="btn btn--danger-ghost btn--sm" data-action="unenroll" data-id="${w.id}">Cancelar asistencia</button>`
         : ''}`;

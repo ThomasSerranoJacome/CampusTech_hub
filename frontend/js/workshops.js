@@ -81,9 +81,10 @@ export async function loadWorkshops({ silent = false } = {}) {
 function render() {
   const scheduled = workshops.filter((w) => w.status === 'PROGRAMADO');
   const freeSlots = scheduled.reduce((acc, w) => acc + w.availableSlots, 0);
-  summary.innerHTML = workshops.length
-    ? `<strong>${workshops.length}</strong> talleres · <strong>${scheduled.length}</strong> programados · <strong>${freeSlots}</strong> cupos libres`
-    : '';
+  summary.innerHTML = workshops.length ? `
+    <span><strong>${workshops.length}</strong> ${workshops.length === 1 ? 'taller' : 'talleres'}</span>
+    <span><strong>${scheduled.length}</strong> ${scheduled.length === 1 ? 'programado' : 'programados'}</span>
+    <span><strong>${freeSlots}</strong> ${freeSlots === 1 ? 'cupo libre' : 'cupos libres'}</span>` : '';
 
   if (!workshops.length) {
     const filtered = currentFilters().status || currentFilters().category;
@@ -103,7 +104,7 @@ function capacityBar(w) {
         <span class="muted">${w.occupiedSlots}/${w.maxCapacity} ocupados</span>
       </div>
       <div class="capacity__bar" role="progressbar" aria-valuemin="0" aria-valuemax="${w.maxCapacity}" aria-valuenow="${w.occupiedSlots}" aria-label="Cupos ocupados">
-        <div class="capacity__fill capacity__fill--${level}" style="width:${Math.min(pct, 100)}%"></div>
+        <div class="capacity__fill capacity__fill--${level}" style="--fill:${Math.max(0, Math.min(pct, 100)) / 100}"></div>
       </div>
     </div>`;
 }
@@ -117,7 +118,7 @@ function cardTemplate(w) {
         <span class="tag">${escapeHtml(w.category)}</span>
         ${statusBadge(w.status)}
       </header>
-      <h3 class="workshop__title">${escapeHtml(w.title)}</h3>
+      <h2 class="workshop__title">${escapeHtml(w.title)}</h2>
       <p class="workshop__desc">${escapeHtml(w.description)}</p>
       <dl class="workshop__meta">
         <div><dt>Mentor</dt><dd>${escapeHtml(w.mentorName)}</dd></div>
