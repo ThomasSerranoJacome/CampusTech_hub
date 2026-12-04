@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CampusTech Hub: inscripción a talleres y mentorías técnicas." />
+  <title>Iniciar sesión · CampusTech Hub</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="login-page">
+  <main class="login">
+    <section class="login__brand">
+      <div class="logo"><span class="logo__mark" aria-hidden="true">CT</span> CampusTech Hub</div>
+      <div class="login__intro">
+        <h1>Talleres y mentorías técnicas de tu campus</h1>
+        <p>Consulta los talleres programados, reserva tu cupo y lleva el control de tus inscripciones.</p>
+      </div>
+    </section>
+
+    <section class="login__card" aria-labelledby="login-title">
+      <h2 id="login-title">Iniciar sesión</h2>
+      <p class="muted">Las cuentas las crea un administrador de la plataforma.</p>
+
+      <div id="login-alert" class="alert" role="alert" hidden></div>
+
+      <form id="login-form" novalidate>
+        <label class="field">
+          <span>Correo electrónico</span>
+          <input type="email" name="email" autocomplete="username" required placeholder="tucorreo@campus.edu" />
+        </label>
+        <div class="field">
+          <label for="login-password">Contraseña</label>
+          <div class="password">
+            <input id="login-password" type="password" name="password" autocomplete="current-password" required placeholder="••••••••" />
+            <button type="button" class="password__toggle" id="toggle-password" aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Ingresar</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
