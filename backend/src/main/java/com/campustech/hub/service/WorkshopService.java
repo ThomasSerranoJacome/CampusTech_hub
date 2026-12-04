@@ -6,9 +6,12 @@ import com.campustech.hub.dto.UpdateWorkshopStatusRequest;
 import com.campustech.hub.dto.WorkshopResponse;
 import com.campustech.hub.model.Workshop;
 import com.campustech.hub.model.WorkshopStatus;
+import com.campustech.hub.repository.EnrollmentRepository;
 import com.campustech.hub.repository.WorkshopRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.campustech.hub.exception.BusinessRuleException;
+import com.campustech.hub.exception.ResourceNotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -18,9 +21,11 @@ import java.util.Optional;
 @Service
 public class WorkshopService {
     private final WorkshopRepository workshopRepository;
+    private final EnrollmentRepository enrollmentRepository;
 
-    public WorkshopService(WorkshopRepository workshopRepository) {
+    public WorkshopService(WorkshopRepository workshopRepository, EnrollmentRepository enrollmentRepository) {
         this.workshopRepository = workshopRepository;
+        this.enrollmentRepository = enrollmentRepository;
     }
 
     public WorkshopResponse createWorkshop(CreateWorkshopRequest request) {
