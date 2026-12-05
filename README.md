@@ -46,6 +46,7 @@ CampusTech_hub/
 │       └── users.js        # Registro interno de usuarios (ADMIN)
 ├── database/           # Diagrama entidad-relación (Diagrama-entidad-relacion-CampusTech.pdf)
 ├── docs/               # Aportes detallados por integrante (README y registro de IA)
+├── compose.yml        # PostgreSQL para desarrollo local
 ├── README.md
 └── AI_USAGE.md
 ```
@@ -54,11 +55,24 @@ CampusTech_hub/
 
 ## 2. Cómo ejecutar el proyecto
 
-### 2.1 Base de datos
+### 2.1 PostgreSQL con Docker Compose
 
-Crea la base `campustech_hub` en PostgreSQL. Para el entorno local, usa el puerto `5433` en el host. JPA genera las tablas `users`, `workshops` y `enrollments` al arrancar (`ddl-auto=update`).
+1. Inicia Docker Desktop. En la raíz del repositorio, crea un archivo `.env` con una contraseña local para PostgreSQL.
 
-El diagrama entidad-relación está en [`database/Diagrama-entidad-relacion-CampusTech.pdf`](database/Diagrama-entidad-relacion-CampusTech.pdf).
+   ```dotenv
+   POSTGRES_PASSWORD=elige-una-clave-local
+   ```
+
+2. Desde la raíz, levanta PostgreSQL y comprueba que esté listo.
+
+   ```bash
+   docker compose up -d
+   docker compose exec -T postgres pg_isready -h 127.0.0.1 -U campustech -d campustech
+   ```
+
+El [Compose](compose.yml) crea la base `campustech` y publica PostgreSQL en `127.0.0.1:5433`. En DBeaver usa ese host y puerto, la base `campustech`, el usuario `campustech` y la contraseña del `.env`. El volumen de Docker conserva los datos entre reinicios.
+
+Spring Boot crea las tablas `users`, `workshops` y `enrollments` al arrancar. El [diagrama entidad-relación](database/Diagrama-entidad-relacion-CampusTech.pdf) está en `database/`.
 
 ### 2.2 Configuración del backend
 
@@ -66,9 +80,9 @@ Configura las variables de entorno en IntelliJ o en la terminal desde la que vas
 
 | Variable | Valor |
 |----------|-------|
-| `CAMPUS_DB_URL` | Por defecto, `jdbc:postgresql://localhost:5433/campustech_hub` |
+| `CAMPUS_DB_URL` | Con Compose, `jdbc:postgresql://127.0.0.1:5433/campustech` |
 | `CAMPUS_DB_USER` | Usuario local de PostgreSQL. Por defecto, `campustech` |
-| `CAMPUS_DB_PASSWORD` | Contraseña del usuario de PostgreSQL |
+| `CAMPUS_DB_PASSWORD` | El mismo valor que `POSTGRES_PASSWORD` en el `.env` |
 | `CAMPUS_JWT_SECRET` | Clave aleatoria de al menos 32 bytes para firmar los JWT |
 | `CAMPUS_JWT_EXPIRATION_MS` | Vigencia del JWT en milisegundos. Por defecto, `86400000` (24 h) |
 | `CAMPUS_ADMIN_NAME` | Nombre del administrador inicial. Por defecto, `CampusTech Admin` |
@@ -78,10 +92,18 @@ Configura las variables de entorno en IntelliJ o en la terminal desde la que vas
 
 ### 2.3 Backend
 
-```bash
-cd backend
-./gradlew bootRun            # Windows: gradlew.bat bootRun
+En PowerShell, desde la raíz del repositorio, configura las variables y arranca el backend. Usa la misma contraseña del `.env` en `CAMPUS_DB_PASSWORD` y elige una contraseña para el administrador.
+
+```powershell
+$env:CAMPUS_DB_URL = 'jdbc:postgresql://127.0.0.1:5433/campustech'
+$env:CAMPUS_DB_PASSWORD = 'misma-clave-del-env'
+$env:CAMPUS_JWT_SECRET = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+$env:CAMPUS_ADMIN_PASSWORD = 'elige-una-clave-para-el-admin'
+Set-Location backend
+.\gradlew.bat bootRun
 ```
+
+En macOS o Linux, exporta las mismas variables y ejecuta `./gradlew bootRun` desde `backend/`. En IntelliJ puedes ponerlas en la configuración de ejecución del backend.
 
 La API queda en `http://localhost:8080`.
 
@@ -217,9 +239,9 @@ El frontend calcula los cupos ocupados como `maxCapacity - availableSlots`. Los 
 | Integrante | Responsabilidad | Rama(s) |
 |------------|-----------------|---------|
 | Thomas Serrano Jácome ([@ThomasSerranoJacome](https://github.com/ThomasSerranoJacome)) | Backend: talleres (entidad, servicio, controlador y Swagger), integración con PostgreSQL y diagrama ER | `feat/Thomas` |
-| Junior ([@jrssj](https://github.com/jrssj)) | Backend: inscripciones y control de cupos, login JWT y registro de cuentas; rediseño visual del frontend | `feat/junior-enrollments`, `feat/campustech-login`, `feat/campustech-frontend` |
+| Junior Quauro ([@jrssj](https://github.com/jrssj)) | Backend: inscripciones y control de cupos, login JWT y registro de cuentas; rediseño visual del frontend | `feat/junior-enrollments`, `feat/campustech-login`, `feat/campustech-frontend` |
 | Nicolás Sierra Bermudez ([@NicolasSierraBermudez](https://github.com/NicolasSierraBermudez)) | Backend: seguridad (beans de autenticación, CORS y errores 401/403 en JSON) | `feat/nicolas` |
-| Sebastián Jaimes ([@sebastianjaimesr](https://github.com/sebastianjaimesr)) | Frontend (login, catálogo, inscripciones, panel ADMIN) y documentación base | `feat/sebastian` |
+| Juan Sebastián Jaimes Rolon ([@sebastianjaimesr](https://github.com/sebastianjaimesr)) | Frontend (login, catálogo, inscripciones, panel ADMIN) y documentación base | `feat/sebastian` |
 | Jaime Naranjo ([@250930](https://github.com/250930)) | Documentación final: README y registro de uso de IA | `docs/readme-ai-usage-final` |
 
 Flujo de trabajo: cada integrante trabaja en su rama, la sube con `git push -u origin <rama>` y la integra en `developer` mediante Pull Request; `developer` se integra en `main` cuando la versión es estable. Commits con convención `feat:`, `fix:`, `refactor:`, `docs:`.
