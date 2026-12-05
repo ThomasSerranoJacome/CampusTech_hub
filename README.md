@@ -2,8 +2,6 @@
 
 Plataforma web para administrar, publicar e inscribirse en **talleres prácticos y mentorías técnicas** dentro de un entorno académico.
 
-> ℹ️ La configuración del backend y los contratos JSON se tomaron de las ramas de cada integrante; se revisan de nuevo al integrar todo en `main`.
-
 ---
 
 ## 1. Arquitectura
@@ -27,12 +25,12 @@ Aplicación full-stack **desacoplada**: una API REST y un cliente web estático 
 ### Estructura del repositorio
 
 ```
-campustech-hub/
+CampusTech_hub/
 ├── backend/            # Proyecto Spring Boot (config, controller, dto, exception, model, repository, security, service)
 ├── frontend/
 │   ├── index.html      # Inicio de sesión
 │   ├── app.html        # Vista principal (catálogo, inscripciones, usuarios)
-│   ├── assets/favicon.svg
+│   ├── assets/         # favicon.svg y campus-lab.webp
 │   ├── css/styles.css
 │   └── js/
 │       ├── config.js       # URL de la API, estados, categorías e intervalo de refresco
@@ -46,7 +44,8 @@ campustech-hub/
 │       ├── enrollments.js  # Inscribirme / cancelar / Mis inscripciones (USER)
 │       ├── admin.js        # Crear, editar, cambiar estado e inscritos (ADMIN)
 │       └── users.js        # Registro interno de usuarios (ADMIN)
-├── database/           # Script .sql y/o diagrama entidad-relación
+├── database/           # Diagrama entidad-relación (Diagrama-entidad-relacion-CampusTech.pdf)
+├── docs/               # Aportes detallados por integrante (README y registro de IA)
 ├── README.md
 └── AI_USAGE.md
 ```
@@ -57,11 +56,13 @@ campustech-hub/
 
 ### 2.1 Base de datos
 
-Crea la base `campustech_hub` en PostgreSQL. Para el entorno local, usa el puerto `5433` en el host. JPA genera las tablas al arrancar.
+Crea la base `campustech_hub` en PostgreSQL. Para el entorno local, usa el puerto `5433` en el host. JPA genera las tablas `users`, `workshops` y `enrollments` al arrancar (`ddl-auto=update`).
+
+El diagrama entidad-relación está en [`database/Diagrama-entidad-relacion-CampusTech.pdf`](database/Diagrama-entidad-relacion-CampusTech.pdf).
 
 ### 2.2 Configuración del backend
 
-Configura las variables de entorno en IntelliJ o en la terminal desde la que vas a ejecutar Gradle.
+Configura las variables de entorno en IntelliJ o en la terminal desde la que vas a ejecutar Gradle. La plantilla con todas las propiedades está en `backend/src/main/resources/application-example.properties`; `application.properties` no guarda contraseñas ni secretos en texto plano.
 
 | Variable | Valor |
 |----------|-------|
@@ -72,7 +73,8 @@ Configura las variables de entorno en IntelliJ o en la terminal desde la que vas
 | `CAMPUS_JWT_EXPIRATION_MS` | Vigencia del JWT en milisegundos. Por defecto, `86400000` (24 h) |
 | `CAMPUS_ADMIN_NAME` | Nombre del administrador inicial. Por defecto, `CampusTech Admin` |
 | `CAMPUS_ADMIN_EMAIL` | Correo del administrador inicial. Por defecto, `admin@campustech.edu` |
-| `CAMPUS_ADMIN_PASSWORD` | Contraseña elegida para el primer administrador |
+| `CAMPUS_ADMIN_PASSWORD` | Contraseña elegida para el primer administrador (obligatoria la primera vez) |
+| `CAMPUS_CORS_ORIGINS` | Orígenes permitidos por CORS, separados por coma. Por defecto, `http://localhost:5500,http://127.0.0.1:5500` |
 
 ### 2.3 Backend
 
@@ -98,7 +100,15 @@ El backend debe permitir por CORS el origen `http://localhost:5500` / `http://12
 
 ## 3. Usuario administrador inicial
 
-Si la base todavía no tiene un administrador, el backend lo crea al arrancar con `CAMPUS_ADMIN_EMAIL` y `CAMPUS_ADMIN_PASSWORD`. Inicia sesión con esa cuenta para crear participantes y otros administradores desde **Gestión de usuarios**.
+Si la base todavía no tiene un administrador, `AdminInitializer` (un `CommandLineRunner`) lo crea al arrancar:
+
+| Campo | Valor |
+|-------|-------|
+| Correo | `admin@campustech.edu` (o el valor de `CAMPUS_ADMIN_EMAIL`) |
+| Contraseña | El valor que definas en `CAMPUS_ADMIN_PASSWORD` |
+| Rol | `ADMIN` |
+
+Si la contraseña está vacía o no es válida, el backend no arranca y lo indica en consola. Inicia sesión con esa cuenta para crear participantes y otros administradores desde **Gestión de usuarios** (`POST /api/users`). La plataforma no tiene registro público.
 
 ---
 
@@ -204,17 +214,20 @@ El frontend calcula los cupos ocupados como `maxCapacity - availableSlots`. Los 
 
 ## 6. Equipo y ramas
 
-| Integrante | Responsabilidad | Rama |
-|------------|-----------------|------|
-| Thomas Serrano ([@ThomasSerranoJacome](https://github.com/ThomasSerranoJacome)) | Backend: talleres (entidad, servicio y controlador) | `feat/Thomas` |
-| Junior | Backend: inscripciones y control de cupos | `feat/junior-enrollments` |
-| Nicolás | Backend: configuración, CORS y manejo de errores | `feat/nicolas` |
-| Sebastián Jaimes ([@sebastianjaimesr](https://github.com/sebastianjaimesr)) | Frontend y documentación | `feat/sebastian` |
+| Integrante | Responsabilidad | Rama(s) |
+|------------|-----------------|---------|
+| Thomas Serrano Jácome ([@ThomasSerranoJacome](https://github.com/ThomasSerranoJacome)) | Backend: talleres (entidad, servicio, controlador y Swagger), integración con PostgreSQL y diagrama ER | `feat/Thomas` |
+| Junior ([@jrssj](https://github.com/jrssj)) | Backend: inscripciones y control de cupos, login JWT y registro de cuentas; rediseño visual del frontend | `feat/junior-enrollments`, `feat/campustech-login`, `feat/campustech-frontend` |
+| Nicolás Sierra Bermudez ([@NicolasSierraBermudez](https://github.com/NicolasSierraBermudez)) | Backend: seguridad (beans de autenticación, CORS y errores 401/403 en JSON) | `feat/nicolas` |
+| Sebastián Jaimes ([@sebastianjaimesr](https://github.com/sebastianjaimesr)) | Frontend (login, catálogo, inscripciones, panel ADMIN) y documentación base | `feat/sebastian` |
+| Jaime Naranjo ([@250930](https://github.com/250930)) | Documentación final: README y registro de uso de IA | `docs/readme-ai-usage-final` |
 
-Flujo de trabajo: cada integrante trabaja en su rama, la sube con `git push -u origin <rama>` e integra a `main` mediante Pull Request. Commits con convención `feat:`, `fix:`, `refactor:`, `docs:`.
+Flujo de trabajo: cada integrante trabaja en su rama, la sube con `git push -u origin <rama>` y la integra en `developer` mediante Pull Request; `developer` se integra en `main` cuando la versión es estable. Commits con convención `feat:`, `fix:`, `refactor:`, `docs:`.
+
+El aporte detallado del módulo de talleres está en [`docs/README-Thomas.md`](docs/README-Thomas.md).
 
 ---
 
 ## 7. Uso de inteligencia artificial
 
-Ver [AI_USAGE.md](AI_USAGE.md).
+Ver [AI_USAGE.md](AI_USAGE.md): registro cronológico de cada herramienta o modelo usado, los prompts, los archivos intervenidos y las validaciones del equipo.
