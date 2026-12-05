@@ -197,6 +197,23 @@ Registro cronológico de cada asistencia de herramientas o agentes de IA durante
 
 ---
 
+## Entrada 8 — Login, inscripciones y cupos
+
+| Campo | Detalle |
+|-------|---------|
+| Fecha | 2026-12-04 |
+| Integrante | Junior — @jrssj |
+| Herramienta / modelo | Codex de OpenAI, familia GPT-6 |
+| Ramas | `feat/junior-enrollments`, `feat/campustech-login` |
+
+**Solicitud (resumen):** Implementar la inscripción, la cancelación y el control de cupos, y probar el flujo con el login.
+
+**Asistencia:** Codex ayudó a implementar y revisar la lógica de `EnrollmentService.java` y el inicio de sesión en `AuthService.java`.
+
+**Validación:** Con el backend conectado a PostgreSQL, se creó un usuario y un taller de un cupo desde el panel de administrador. Al inscribirse y cancelar desde el frontend, los cupos disponibles pasaron de 1 a 0 y volvieron a 1.
+
+---
+
 ## Plantilla para nuevas entradas
 
 ```markdown
