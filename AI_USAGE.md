@@ -193,7 +193,7 @@ Registro cronológico de cada asistencia de herramientas o agentes de IA durante
 - [x] La IA comprobó con `git merge-base --is-ancestor` que los commits 4, 5 y 6 del frontend (`99704e3`, `6dd1bad`, `0234743`) ya estaban en `main`, por lo que no se repitieron.
 - [x] Los datos del README se compararon con el código integrado en `main`: rutas y roles de los controladores y de `SecurityConfig`, propiedades de `application.properties`, `AdminInitializer` y `frontend/js/config.js`.
 - [x] Los integrantes y las ramas se tomaron del historial de commits y de las ramas remotas del repositorio.
-- [ ] Revisión del Pull Request por otro integrante antes de integrarlo.
+- [x] Revisión del Pull Request por otro integrante: el PR #6 fue revisado e integrado en `main` por Juan Sebastián Jaimes Rolon (@sebastianjaimesr).
 
 ---
 
