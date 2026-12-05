@@ -38,6 +38,7 @@ function openWorkshopForm(workshop) {
   form.status.innerHTML = WORKSHOP_STATUSES.map((s) => `<option value="${s}">${STATUS_LABELS[s]}</option>`).join('');
   form.id.value = editing ? workshop.id : '';
   form.dataset.occupied = editing ? workshop.occupiedSlots : 0;
+  form.dataset.originalStatus = editing ? workshop.status : '';
 
   if (editing) {
     form.title.value = workshop.title;
@@ -88,8 +89,15 @@ async function submitWorkshop(e) {
   const button = form.querySelector('button[type="submit"]');
   setLoading(button, true, 'Guardando…');
   try {
-    if (editing) await WorkshopsApi.update(data.id, payload);
-    else await WorkshopsApi.create(payload);
+    if (editing) {
+      await WorkshopsApi.update(data.id, payload);
+      // PUT no modifica el estado: el cambio de estado va por PATCH /status.
+      if (data.status && data.status !== form.dataset.originalStatus) {
+        await WorkshopsApi.changeStatus(data.id, data.status);
+      }
+    } else {
+      await WorkshopsApi.create(payload);
+    }
     toast(editing ? 'Taller actualizado.' : 'Taller publicado.', 'success');
     closeModal('workshop-modal');
     await catalog.refresh();

@@ -214,6 +214,27 @@ Registro cronológico de cada asistencia de herramientas o agentes de IA durante
 
 ---
 
+## Entrada 9 — Verificación del frontend contra el backend integrado
+
+| Campo | Detalle |
+|-------|---------|
+| Fecha | 2026-12-05 |
+| Integrante | Sebastián Jaimes — @sebastianjaimesr (Frontend y documentación) |
+| Herramienta / modelo | Claude Code — Claude Opus 5.5 (`claude-opus-5-5`) |
+| Rama | `fix/sebastian-estado-taller` |
+
+**Prompt utilizado (resumen):**
+> "Verifica y comprueba que todo lo mío quede bien."
+
+**Archivos intervenidos:**
+- `frontend/js/admin.js`: `PUT /api/workshops/{id}` no actualiza el estado (`UpdateWorkshopRequest` no lo incluye); si el estado cambia en el formulario de edición, ahora se envía además `PATCH /api/workshops/{id}/status`.
+
+**Validaciones técnicas aplicadas:**
+- [x] Backend de `main` ejecutado localmente y probado desde el navegador: login (correcto e incorrecto), creación y edición de talleres, cambio de estado, registro de usuario y correo duplicado (409), inscripción, cancelación, mis inscripciones, lista de inscritos y token alterado (401).
+- [ ] Repetir la prueba con PostgreSQL usando `compose.yml`.
+
+---
+
 ## Plantilla para nuevas entradas
 
 ```markdown
