@@ -30,7 +30,8 @@ public class Enrollment {
     @JoinColumn(name = "workshop_id", nullable = false)
     private Workshop workshop;
 
-    private 
+    @Column(name = "attended", nullable =false)
+    private Boolean attended;
 
     public Enrollment(User user, Workshop workshop, Instant enrolledAt) {
         this.user = user;
