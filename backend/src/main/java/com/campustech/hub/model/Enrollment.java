@@ -33,6 +33,7 @@ public class Enrollment {
     @Column(name = "attended", nullable = false)
     private Boolean attended = false;
 
+
     public Enrollment(User user, Workshop workshop, Instant enrolledAt) {
         this.user = user;
         this.workshop = workshop;
