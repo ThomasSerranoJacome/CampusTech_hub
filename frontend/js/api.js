@@ -110,6 +110,7 @@ export const WorkshopsApi = {
   create: (payload) => apiFetch('/api/workshops', { method: 'POST', body: payload }),
   update: (id, payload) => apiFetch(`/api/workshops/${id}`, { method: 'PUT', body: payload }),
   changeStatus: (id, status) => apiFetch(`/api/workshops/${id}/status`, { method: 'PATCH', body: { status } }),
+  duplicate: (id, dateTime) => apiFetch(`/api/workshops/${id}/duplicate`, { method: 'POST', body: { dateTime } }),
   enrollments: (id) => apiFetch(`/api/workshops/${id}/enrollments`),
   enroll: (id) => apiFetch(`/api/workshops/${id}/enroll`, { method: 'POST' }),
   cancelEnrollment: (id) => apiFetch(`/api/workshops/${id}/enroll`, { method: 'DELETE' }),

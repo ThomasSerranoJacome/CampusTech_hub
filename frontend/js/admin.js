@@ -10,6 +10,7 @@ import {
 } from './ui.js';
 
 const form = document.getElementById('workshop-form');
+const duplicateForm = document.getElementById('duplicate-workshop-form');
 const attendeesBody = document.getElementById('attendees-body');
 const csvButton = document.getElementById('attendees-csv');
 
@@ -25,6 +26,7 @@ function adminActions(w) {
     <button class="btn btn--secondary btn--sm" data-action="attendees" data-id="${w.id}">Inscritos (${w.occupiedSlots})</button>
     <button class="btn btn--danger-ghost btn--sm" data-action="delete" data-id="${w.id}">Eliminar</button>
     <button class="btn btn--ghost btn--sm" data-action="edit" data-id="${w.id}">Editar</button>
+    <button class="btn btn--ghost btn--sm" data-action="duplicate" data-id="${w.id}">Duplicar</button>
     <select class="status-select" data-action="status" data-id="${w.id}" aria-label="Cambiar estado de ${escapeHtml(w.title)}">${options}</select>`;
 }
 
@@ -173,6 +175,33 @@ async function changeStatus(id, select) {
   }
 }
 
+function openDuplicateForm(id) {
+  const workshop = catalog.find(id);
+  duplicateForm.reset();
+  duplicateForm.dataset.workshopId = id;
+  document.getElementById('duplicate-workshop-original').textContent = workshop?.title ?? '';
+  catalog.closeDetail();
+  openModal('duplicate-workshop-modal');
+}
+
+async function submitDuplicate(event) {
+  event.preventDefault();
+  const dateTime = duplicateForm.elements.dateTime.value;
+  const button = duplicateForm.querySelector('button[type="submit"]');
+
+  setLoading(button, true, 'Duplicando…');
+  try {
+    await WorkshopsApi.duplicate(duplicateForm.dataset.workshopId, dateTime);
+    closeModal('duplicate-workshop-modal');
+    toast('Se creó una copia programada del taller.', 'success');
+    await catalog.refresh();
+  } catch (error) {
+    showApiError(error);
+  } finally {
+    setLoading(button, false);
+  }
+}
+
 // ---- Inscritos por taller (control de asistencia) -----------------------
 
 async function showAttendees(id) {
@@ -228,6 +257,8 @@ export function initAdmin() {
   catalog.on('edit', editWorkshop);
   catalog.on('delete', deleteWorkshop);
   catalog.on('status', changeStatus);
+  catalog.on('duplicate', openDuplicateForm);
+  duplicateForm.addEventListener('submit', submitDuplicate);
 
   const newButton = document.getElementById('new-workshop-btn');
   newButton.hidden = false;

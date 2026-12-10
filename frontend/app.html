@@ -195,6 +195,26 @@
     </div>
   </div>
 
+  <div id="duplicate-workshop-modal" class="modal" hidden>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="duplicate-workshop-title">
+      <header class="modal__header">
+        <h2 id="duplicate-workshop-title">Duplicar taller</h2>
+        <button class="modal__close" data-close aria-label="Cerrar">&times;</button>
+      </header>
+      <form id="duplicate-workshop-form" class="form">
+        <p class="muted" id="duplicate-workshop-original"></p>
+        <label class="field">
+          <span>Nueva fecha y hora</span>
+          <input name="dateTime" type="datetime-local" required />
+        </label>
+        <footer class="modal__footer">
+          <button type="button" class="btn btn--ghost" data-close>Cancelar</button>
+          <button type="submit" class="btn btn--primary">Crear copia</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
   <div id="attendees-modal" class="modal" hidden>
     <div class="modal__dialog modal__dialog--wide" role="dialog" aria-modal="true" aria-labelledby="attendees-title">
       <header class="modal__header">

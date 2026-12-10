@@ -121,6 +121,18 @@ public class WorkshopService {
     }
 
     @Transactional
+    public WorkshopResponse duplicateWorkshop(Long id, LocalDateTime dateTime) {
+        Workshop original = workshopRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Workshop not found: " + id));
+        if (original.getDateTime().equals(dateTime)) {
+            throw new BusinessRuleException("El taller duplicado requiere una fecha y hora diferentes");
+        }
+        return createWorkshop(new CreateWorkshopRequest(
+                original.getTitle(), original.getMaxCapacity(), original.getDescription(),
+                original.getMentorName(), original.getCategory(), dateTime));
+    }
+
+    @Transactional
     public WorkshopResponse updateWorkshop(Long id, UpdateWorkshopRequest request){
         Optional<Workshop> workshopById = workshopRepository.findByIdForUpdate(id);
         Workshop workshop = workshopById.orElseThrow(()-> new ResourceNotFoundException("Workshop not found: " + id));

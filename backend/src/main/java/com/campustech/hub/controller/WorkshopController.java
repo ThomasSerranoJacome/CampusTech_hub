@@ -1,6 +1,7 @@
 package com.campustech.hub.controller;
 
 import com.campustech.hub.dto.CreateWorkshopRequest;
+import com.campustech.hub.dto.DuplicateWorkshopRequest;
 import com.campustech.hub.dto.UpdateWorkshopRequest;
 import com.campustech.hub.dto.UpdateWorkshopStatusRequest;
 import com.campustech.hub.dto.WorkshopOccupancyResponse;
@@ -136,6 +137,22 @@ public class WorkshopController {
         return ResponseEntity.ok(workshopResponse);
     }
 
+
+    @PostMapping("/{id}/duplicate")
+    @Operation(summary = "Duplicar un taller con una fecha nueva",
+            description = "Crea un taller programado con los mismos datos y sin inscripciones.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Taller duplicado"),
+            @ApiResponse(responseCode = "400", description = "Fecha ausente o anterior al momento actual"),
+            @ApiResponse(responseCode = "403", description = "Se requiere el rol ADMIN"),
+            @ApiResponse(responseCode = "404", description = "Taller original no encontrado"),
+            @ApiResponse(responseCode = "409", description = "La fecha y hora coinciden con las del original")
+    })
+    public ResponseEntity<WorkshopResponse> duplicateWorkshop(@PathVariable("id") Long id,
+                                                              @Valid @RequestBody DuplicateWorkshopRequest request) {
+        WorkshopResponse response = workshopService.duplicateWorkshop(id, request.dateTime());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
 
     @Operation(
             summary = "Update workshop status",
