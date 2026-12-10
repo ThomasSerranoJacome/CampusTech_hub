@@ -30,6 +30,8 @@ public class Enrollment {
     @JoinColumn(name = "workshop_id", nullable = false)
     private Workshop workshop;
 
+    private 
+
     public Enrollment(User user, Workshop workshop, Instant enrolledAt) {
         this.user = user;
         this.workshop = workshop;
