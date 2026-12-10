@@ -253,3 +253,5 @@ El aporte detallado del módulo de talleres está en [`docs/README-Thomas.md`](d
 ## 7. Uso de inteligencia artificial
 
 Ver [AI_USAGE.md](AI_USAGE.md): registro cronológico de cada herramienta o modelo usado, los prompts, los archivos intervenidos y las validaciones del equipo.
+
+![git log -n 3 --oneline](docs/git-log-calificaciones.png)
