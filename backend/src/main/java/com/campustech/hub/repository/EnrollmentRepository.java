@@ -13,6 +13,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     long countByWorkshop_Id(Long workshopId);
 
+    boolean existsByUserIdAndWorkshopId(Long userId, Long workshopId);
+
     @EntityGraph(attributePaths = "workshop")
     List<Enrollment> findAllByUser_Id(Long userId);
 
