@@ -105,6 +105,7 @@ export const WorkshopsApi = {
     return apiFetch(`/api/workshops${qs ? `?${qs}` : ''}`);
   },
   get: (id) => apiFetch(`/api/workshops/${id}`),
+  delete: (id) => apiFetch(`/api/workshops/${id}`, { method: 'DELETE' }),
   create: (payload) => apiFetch('/api/workshops', { method: 'POST', body: payload }),
   update: (id, payload) => apiFetch(`/api/workshops/${id}`, { method: 'PUT', body: payload }),
   changeStatus: (id, status) => apiFetch(`/api/workshops/${id}/status`, { method: 'PATCH', body: { status } }),

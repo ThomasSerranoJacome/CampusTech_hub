@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -91,6 +92,19 @@ public class WorkshopController {
 
     }
 
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Eliminar un taller sin datos asociados")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Taller eliminado"),
+            @ApiResponse(responseCode = "404", description = "Taller no encontrado"),
+            @ApiResponse(responseCode = "409", description = "El taller tiene datos asociados")
+    })
+    public ResponseEntity<Void> deleteWorkshop(@PathVariable("id") Long id) {
+        workshopService.deleteWorkshop(id);
+        return ResponseEntity.noContent().build();
+    }
 
     @Operation(
             summary = "Update a workshop",

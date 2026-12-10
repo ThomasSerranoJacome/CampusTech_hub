@@ -8,6 +8,7 @@ import com.campustech.hub.model.Workshop;
 import com.campustech.hub.model.WorkshopStatus;
 import com.campustech.hub.repository.EnrollmentRepository;
 import com.campustech.hub.repository.WorkshopRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.campustech.hub.exception.BusinessRuleException;
@@ -122,6 +123,21 @@ public class WorkshopService {
 
         workshop.setStatus(request.status());
         return toWorkshopResponse(workshop);
+    }
+
+    @Transactional
+    public void deleteWorkshop(Long id) {
+        Workshop workshop = workshopRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Workshop not found: " + id));
+        if (enrollmentRepository.countByWorkshop_Id(id) > 0) {
+            throw new BusinessRuleException("No se puede eliminar un taller con inscripciones");
+        }
+        try {
+            workshopRepository.delete(workshop);
+            workshopRepository.flush();
+        } catch (DataIntegrityViolationException exception) {
+            throw new BusinessRuleException("No se puede eliminar un taller con datos asociados");
+        }
     }
 
     private WorkshopResponse toWorkshopResponse(Workshop workshop){

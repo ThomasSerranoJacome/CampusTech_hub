@@ -23,6 +23,7 @@ function adminActions(w) {
   ).join('');
   return `
     <button class="btn btn--secondary btn--sm" data-action="attendees" data-id="${w.id}">Inscritos (${w.occupiedSlots})</button>
+    <button class="btn btn--danger-ghost btn--sm" data-action="delete" data-id="${w.id}">Eliminar</button>
     <button class="btn btn--ghost btn--sm" data-action="edit" data-id="${w.id}">Editar</button>
     <select class="status-select" data-action="status" data-id="${w.id}" aria-label="Cambiar estado de ${escapeHtml(w.title)}">${options}</select>`;
 }
@@ -116,6 +117,29 @@ async function editWorkshop(id) {
   }
 }
 
+async function deleteWorkshop(id, button) {
+  const workshop = catalog.find(id);
+  const confirmed = await confirmDialog({
+    title: 'Eliminar taller',
+    message: `¿Deseas eliminar «${workshop?.title ?? 'este taller'}»?`,
+    confirmText: 'Sí, eliminar',
+    danger: true,
+  });
+  if (!confirmed) return;
+
+  setLoading(button, true, 'Eliminando…');
+  try {
+    await WorkshopsApi.delete(id);
+    catalog.closeDetail();
+    toast('Taller eliminado.', 'success');
+    await catalog.refresh();
+  } catch (error) {
+    showApiError(error);
+  } finally {
+    setLoading(button, false);
+  }
+}
+
 // ---- Cambio de estado --------------------------------------------------
 
 async function changeStatus(id, select) {
@@ -202,6 +226,7 @@ export function initAdmin() {
   catalog.addActions(adminActions);
   catalog.on('attendees', showAttendees);
   catalog.on('edit', editWorkshop);
+  catalog.on('delete', deleteWorkshop);
   catalog.on('status', changeStatus);
 
   const newButton = document.getElementById('new-workshop-btn');
