@@ -1,3 +1,5 @@
+<img width="1853" height="1064" alt="image" src="https://github.com/user-attachments/assets/73a42626-4e0e-48f3-9c36-239368986f3e" />
+
 # CampusTech Hub
 
 Plataforma web para administrar, publicar e inscribirse en **talleres prácticos y mentorías técnicas** dentro de un entorno académico.
