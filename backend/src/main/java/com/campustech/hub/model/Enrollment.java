@@ -31,7 +31,7 @@ public class Enrollment {
     private Workshop workshop;
 
     @Column(name = "attended", nullable = false)
-    private Boolean attended = false;
+    private Boolean attended;
 
 
     public Enrollment(Long id, Instant enrolledAt, User user, Workshop workshop, Boolean attended) {
