@@ -255,3 +255,9 @@ El aporte detallado del módulo de talleres está en [`docs/README-Thomas.md`](d
 ## 7. Uso de inteligencia artificial
 
 Ver [AI_USAGE.md](AI_USAGE.md): registro cronológico de cada herramienta o modelo usado, los prompts, los archivos intervenidos y las validaciones del equipo.
+
+
+
+COMMITS DE JOFRAN JUNIOR RODRIGUEZ QUAURO
+
+<img width="927" height="664" alt="Imagen pegada" src="https://github.com/user-attachments/assets/2538a77f-29aa-42de-8e94-3bd59ec14d80" />
