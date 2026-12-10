@@ -6,6 +6,7 @@ import { initWorkshops, loadWorkshops } from './workshops.js';
 import { initEnrollments, loadMyEnrollments } from './enrollments.js';
 import { initAdmin } from './admin.js';
 import { initUsers } from './users.js';
+import { initOccupancy, loadOccupancy } from './occupancy.js';
 
 // Pestañas y módulos que se activan para cada rol.
 const ROLES = {
@@ -19,9 +20,10 @@ const ROLES = {
   ADMIN: {
     tabs: [
       { id: 'catalog', label: 'Talleres', onShow: loadWorkshops },
+      { id: 'occupancy', label: 'Ocupación', onShow: loadOccupancy },
       { id: 'users', label: 'Gestión de usuarios' },
     ],
-    init: [initAdmin, initUsers],
+    init: [initAdmin, initOccupancy, initUsers],
   },
 };
 

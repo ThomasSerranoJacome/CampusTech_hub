@@ -80,6 +80,17 @@
     </section>
     <!-- ===== /Mis inscripciones ===== -->
 
+    <section id="view-occupancy" class="view" hidden>
+      <div class="view__header">
+        <div>
+          <h1>Ocupación de talleres</h1>
+          <p class="muted">Talleres ordenados por porcentaje de ocupación.</p>
+        </div>
+        <button id="refresh-occupancy" type="button" class="btn btn--secondary">Actualizar</button>
+      </div>
+      <div id="occupancy-body" class="card table-wrap" aria-live="polite"></div>
+    </section>
+
     <!-- ===== Gestión de usuarios (ADMIN) ===== -->
     <section id="view-users" class="view" hidden>
       <div class="view__header">

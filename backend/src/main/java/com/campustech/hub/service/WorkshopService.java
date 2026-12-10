@@ -3,6 +3,7 @@ package com.campustech.hub.service;
 import com.campustech.hub.dto.CreateWorkshopRequest;
 import com.campustech.hub.dto.UpdateWorkshopRequest;
 import com.campustech.hub.dto.UpdateWorkshopStatusRequest;
+import com.campustech.hub.dto.WorkshopOccupancyResponse;
 import com.campustech.hub.dto.WorkshopResponse;
 import com.campustech.hub.model.Workshop;
 import com.campustech.hub.model.WorkshopStatus;
@@ -16,7 +17,10 @@ import com.campustech.hub.exception.ResourceNotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -86,6 +90,28 @@ public class WorkshopService {
         }
 
         return responses;
+    }
+
+    @Transactional(readOnly = true)
+    public List<WorkshopOccupancyResponse> listOccupancy() {
+        List<Workshop> workshops = workshopRepository.findAll();
+        Map<Long, Long> occupiedByWorkshop = new HashMap<>();
+        for (EnrollmentRepository.WorkshopSeatCount count : enrollmentRepository.countSeatsByWorkshop()) {
+            occupiedByWorkshop.put(count.getWorkshopId(), count.getOccupiedSlots());
+        }
+
+        return workshops.stream()
+                .map(workshop -> {
+                    long occupied = occupiedByWorkshop.getOrDefault(workshop.getId(), 0L);
+                    int capacity = workshop.getMaxCapacity();
+                    int available = (int) Math.max(0L, capacity - occupied);
+                    int percentage = capacity > 0 ? (int) Math.round(100.0 * occupied / capacity) : 0;
+                    return new WorkshopOccupancyResponse(workshop.getId(), workshop.getTitle(), workshop.getStatus(),
+                            capacity, occupied, available, percentage);
+                })
+                .sorted(Comparator.comparingInt(WorkshopOccupancyResponse::occupancyPercentage).reversed()
+                        .thenComparing(WorkshopOccupancyResponse::id))
+                .toList();
     }
 
     public WorkshopResponse getWorkshopById(Long id){

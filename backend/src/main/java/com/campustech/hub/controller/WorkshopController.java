@@ -3,6 +3,7 @@ package com.campustech.hub.controller;
 import com.campustech.hub.dto.CreateWorkshopRequest;
 import com.campustech.hub.dto.UpdateWorkshopRequest;
 import com.campustech.hub.dto.UpdateWorkshopStatusRequest;
+import com.campustech.hub.dto.WorkshopOccupancyResponse;
 import com.campustech.hub.dto.WorkshopResponse;
 import com.campustech.hub.model.WorkshopStatus;
 import com.campustech.hub.service.WorkshopService;
@@ -74,6 +75,17 @@ public class WorkshopController {
 
     }
 
+
+    @GetMapping("/occupancy")
+    @Operation(summary = "Consultar la ocupación de los talleres",
+            description = "Vista de administración ordenada de mayor a menor porcentaje de ocupación.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Ocupación por taller"),
+            @ApiResponse(responseCode = "403", description = "Se requiere el rol ADMIN")
+    })
+    public ResponseEntity<List<WorkshopOccupancyResponse>> listOccupancy() {
+        return ResponseEntity.ok(workshopService.listOccupancy());
+    }
 
     @Operation(
             summary = "Get a workshop by ID",

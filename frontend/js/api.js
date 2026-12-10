@@ -97,6 +97,7 @@ export const UsersApi = {
 };
 
 export const WorkshopsApi = {
+  occupancy: () => apiFetch('/api/workshops/occupancy'),
   list: ({ status, category } = {}) => {
     const params = new URLSearchParams();
     if (status) params.set('status', status);
