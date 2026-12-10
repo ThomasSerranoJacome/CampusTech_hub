@@ -86,6 +86,7 @@ public class EnrollmentService {
             throw new ResourceNotFoundException("Workshop not found.");
         }
 
+
         return enrollmentRepository.findAllByWorkshop_Id(workshopId).stream()
                 .map(enrollment -> {
                     User user = enrollment.getUser();
@@ -95,6 +96,24 @@ public class EnrollmentService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<EnrollmentAttendeeResponse> findAttended(Boolean attended) {
+        if (!EnrollmentRepository.existsById(workshopId)) {
+            throw new ResourceNotFoundException("Not found.");
+
+        }
+
+        return enrollmentRepository.findAllByWorkshop_Id(workshopId).stream()
+                .map(enrollment -> {
+                    User user = enrollment.getUser();
+                    return new EnrollmentAttendeeResponse(enrollment.getId(), workshopId, user.getId(),
+                            user.getName(), user.getEmail(), enrollment.getEnrolledAt());
+                })
+                .toList();
+    }
+
+
+
     private Workshop lockScheduledWorkshop(Long workshopId) {
         Workshop workshop = workshopRepository.findByIdForUpdate(workshopId)
                 .orElseThrow(() -> new ResourceNotFoundException("Workshop not found."));
@@ -102,5 +121,9 @@ public class EnrollmentService {
             throw new BusinessRuleException("Enrollment changes require a scheduled workshop.");
         }
         return workshop;
+    }
+
+    private Enrollment attendedResponse(Boolean attended){
+        Enrollment enrollment = enrollmentRepository.
     }
 }

@@ -34,10 +34,11 @@ public class Enrollment {
     private Boolean attended = false;
 
 
-    public Enrollment(User user, Workshop workshop, Instant enrolledAt) {
+    public Enrollment(Long id, Instant enrolledAt, User user, Workshop workshop, Boolean attended) {
+        this.id = id;
+        this.enrolledAt = enrolledAt;
         this.user = user;
         this.workshop = workshop;
-        this.enrolledAt = enrolledAt;
+        this.attended = attended;
     }
-
 }
